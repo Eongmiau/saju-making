@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>사주쌍둥이 — 당신과 닮은 그 사람</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700;900&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a0f00;
+    --paper: #f5ead4;
+    --red: #c0392b;
+    --gold: #b8860b;
+    --faded: #8b7355;
+    --smoke: rgba(26,15,0,0.07);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(139,115,85,0.04) 60px, rgba(139,115,85,0.04) 61px),
+      repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(139,115,85,0.03) 40px, rgba(139,115,85,0.03) 41px);
+    pointer-events: none; z-index: 0;
+  }
+  .container { max-width: 680px; margin: 0 auto; padding: 60px 24px 80px; position: relative; z-index: 1; }
+  .header { text-align: center; margin-bottom: 56px; }
+  .stamp {
+    display: inline-block; border: 3px double var(--red);
+    padding: 6px 20px; color: var(--red);
+    font-family: 'Noto Serif KR', serif; font-size: 11px; letter-spacing: 4px;
+    margin-bottom: 20px; opacity: 0; animation: fadeIn 0.8s 0.2s forwards;
+  }
+  h1 {
+    font-family: 'Noto Serif KR', serif;
+    font-size: clamp(36px, 8vw, 60px); font-weight: 900;
+    line-height: 1.1; letter-spacing: -1px;
+    opacity: 0; animation: fadeIn 0.8s 0.4s forwards;
+  }
+  h1 span { color: var(--red); }
+  .subtitle { margin-top: 14px; font-size: 14px; color: var(--faded); letter-spacing: 1px; opacity: 0; animation: fadeIn 0.8s 0.6s forwards; }
+  .divider { display: flex; align-items: center; gap: 12px; margin: 28px 0; opacity: 0; animation: fadeIn 0.8s 0.7s forwards; }
+  .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--gold); opacity: 0.5; }
+  .divider-symbol { color: var(--gold); font-size: 18px; }
+  .form-card {
+    background: rgba(255,255,255,0.45); border: 1px solid rgba(184,134,11,0.25);
+    border-radius: 2px; padding: 40px 36px;
+    box-shadow: 0 4px 32px rgba(26,15,0,0.08), inset 0 1px 0 rgba(255,255,255,0.7);
+    opacity: 0; animation: slideUp 0.9s 0.8s forwards;
+  }
+  .field-group { margin-bottom: 28px; }
+  label { display: block; font-size: 12px; font-weight: 500; letter-spacing: 2px; color: var(--faded); margin-bottom: 8px; }
+  label em { font-style: normal; font-size: 10px; color: var(--gold); margin-left: 6px; letter-spacing: 1px; }
+  input[type="date"], input[type="time"], select {
+    width: 100%; padding: 12px 16px;
+    background: rgba(245,234,212,0.6); border: 1px solid rgba(184,134,11,0.3);
+    border-radius: 2px; font-family: 'Noto Sans KR', sans-serif;
+    font-size: 15px; color: var(--ink); outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s; -webkit-appearance: none;
+  }
+  input[type="date"]:focus, input[type="time"]:focus, select:focus {
+    border-color: var(--gold); box-shadow: 0 0 0 3px rgba(184,134,11,0.1);
+  }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .theme-btn {
+    padding: 12px 10px; background: transparent;
+    border: 1px solid rgba(184,134,11,0.3); border-radius: 2px;
+    cursor: pointer; font-family: 'Noto Sans KR', sans-serif;
+    font-size: 13px; color: var(--faded); transition: all 0.2s; text-align: center; line-height: 1.4;
+  }
+  .theme-btn:hover { border-color: var(--gold); color: var(--ink); background: rgba(184,134,11,0.06); }
+  .theme-btn.active { border-color: var(--red); color: var(--red); background: rgba(192,57,43,0.05); font-weight: 500; }
+  .theme-icon { display: block; font-size: 20px; margin-bottom: 4px; }
+  .submit-btn {
+    width: 100%; margin-top: 32px; padding: 16px;
+    background: var(--ink); color: var(--paper); border: none; border-radius: 2px;
+    font-family: 'Noto Serif KR', serif; font-size: 16px; font-weight: 700; letter-spacing: 2px;
+    cursor: pointer; transition: all 0.25s;
+  }
+  .submit-btn:hover { background: var(--red); }
+  .submit-btn:active { transform: scale(0.98); }
+  #loading { display: none; text-align: center; padding: 60px 0; }
+  .loading-circle {
+    width: 60px; height: 60px; border: 2px solid rgba(184,134,11,0.2);
+    border-top-color: var(--gold); border-radius: 50%;
+    margin: 0 auto 24px; animation: spin 1s linear infinite;
+  }
+  .loading-text { font-family: 'Noto Serif KR', serif; font-size: 14px; color: var(--faded); letter-spacing: 2px; }
+  #result { display: none; }
+  .result-header { text-align: center; margin-bottom: 32px; }
+  .result-stamp {
+    display: inline-block; border: 2px solid var(--red);
+    padding: 4px 16px; color: var(--red); font-size: 10px; letter-spacing: 3px;
+    margin-bottom: 12px; font-family: 'Noto Serif KR', serif;
+  }
+  .result-title { font-family: 'Noto Serif KR', serif; font-size: 26px; font-weight: 900; }
+  .result-card {
+    background: rgba(255,255,255,0.5); border: 1px solid rgba(184,134,11,0.3);
+    border-radius: 2px; overflow: hidden;
+    box-shadow: 0 8px 40px rgba(26,15,0,0.1); animation: slideUp 0.8s forwards;
+  }
+  .result-figure {
+    background: linear-gradient(135deg, var(--ink) 0%, #3d2b1f 100%);
+    padding: 40px 24px; text-align: center; position: relative; overflow: hidden;
+  }
+  .result-figure::before {
+    content: ''; position: absolute; inset: 0;
+    background: repeating-linear-gradient(45deg, transparent, transparent 20px, rgba(255,255,255,0.015) 20px, rgba(255,255,255,0.015) 21px);
+  }
+  .char-emoji { font-size: 80px; display: block; margin-bottom: 12px; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.4)); animation: float 3s ease-in-out infinite; }
+  .char-name { font-family: 'Noto Serif KR', serif; font-size: 28px; font-weight: 900; color: var(--paper); margin-bottom: 4px; }
+  .char-era { font-size: 12px; color: rgba(245,234,212,0.6); letter-spacing: 2px; }
+  .match-badge { position: absolute; top: 16px; right: 16px; background: var(--red); color: white; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; letter-spacing: 1px; }
+  .result-body { padding: 32px; }
+  .saju-pillars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 28px; }
+  .pillar { text-align: center; padding: 12px 6px; background: var(--smoke); border: 1px solid rgba(184,134,11,0.2); border-radius: 2px; }
+  .pillar-label { font-size: 10px; letter-spacing: 1px; color: var(--faded); margin-bottom: 6px; }
+  .pillar-char { font-family: 'Noto Serif KR', serif; font-size: 22px; font-weight: 900; color: var(--ink); display: block; }
+  .pillar-elem { font-size: 10px; color: var(--red); margin-top: 3px; }
+  .section-title { font-family: 'Noto Serif KR', serif; font-size: 13px; letter-spacing: 2px; color: var(--faded); border-bottom: 1px solid rgba(184,134,11,0.2); padding-bottom: 8px; margin-bottom: 14px; }
+  .description { font-size: 15px; line-height: 1.9; color: var(--ink); margin-bottom: 24px; }
+  .funny-tag { display: inline-block; background: rgba(192,57,43,0.08); border: 1px solid rgba(192,57,43,0.2); color: var(--red); font-size: 12px; padding: 3px 10px; border-radius: 20px; margin: 3px; }
+  .tags-wrap { margin-bottom: 28px; }
+  .trait-list { list-style: none; }
+  .trait-list li { padding: 8px 0; border-bottom: 1px dotted rgba(184,134,11,0.2); font-size: 14px; display: flex; align-items: flex-start; gap: 8px; }
+  .trait-list li:last-child { border-bottom: none; }
+  .trait-list li::before { content: '✦'; color: var(--gold); font-size: 10px; margin-top: 4px; flex-shrink: 0; }
+  .warning-box { margin-top: 24px; padding: 16px 20px; background: rgba(192,57,43,0.05); border-left: 3px solid var(--red); font-size: 13px; color: var(--faded); line-height: 1.7; }
+  .reset-btn { width: 100%; margin-top: 28px; padding: 14px; background: transparent; border: 1px solid rgba(26,15,0,0.2); border-radius: 2px; font-family: 'Noto Sans KR', sans-serif; font-size: 14px; color: var(--faded); cursor: pointer; letter-spacing: 1px; transition: all 0.2s; }
+  .reset-btn:hover { border-color: var(--ink); color: var(--ink); }
+  @keyframes fadeIn { to { opacity: 1; } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  .footer-note { text-align: center; margin-top: 48px; font-size: 11px; color: rgba(139,115,85,0.5); letter-spacing: 1px; line-height: 1.8; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="header">
+    <div class="stamp">사주 인연 탐색기</div>
+    <h1>당신의 <span>사주쌍둥이</span>는<br>누구일까요</h1>
+    <p class="subtitle">생년월일을 입력하면 역사 속 당신의 분신을 찾아드립니다</p>
+    <div class="divider"><span class="divider-symbol">☯</span></div>
+  </header>
+
+  <div id="form-section">
+    <div class="form-card">
+      <div class="field-group">
+        <label>생년월일 <em>必須</em></label>
+        <input type="date" id="birthdate" max="2025-12-31">
+      </div>
+      <div class="row">
+        <div class="field-group">
+          <label>성별 <em>선택</em></label>
+          <select id="gender">
+            <option value="">선택 안 함</option>
+            <option value="male">남성</option>
+            <option value="female">여성</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>태어난 시각 <em>선택</em></label>
+          <input type="time" id="birthtime">
+        </div>
+      </div>
+      <div class="field-group">
+        <label>탐색 테마 <em>必須</em></label>
+        <div class="theme-grid" id="theme-grid">
+          <button class="theme-btn active" data-theme="joseon"><span class="theme-icon">👑</span>조선왕조</button>
+          <button class="theme-btn" data-theme="kdrama"><span class="theme-icon">🎭</span>사극 주인공</button>
+          <button class="theme-btn" data-theme="worldhero"><span class="theme-icon">⚔️</span>세계 영웅/악당</button>
+          <button class="theme-btn" data-theme="myth"><span class="theme-icon">🐉</span>신화 속 존재</button>
+          <button class="theme-btn" data-theme="internet"><span class="theme-icon">💻</span>인터넷 밈 인물</button>
+          <button class="theme-btn" data-theme="random"><span class="theme-icon">🎲</span>완전 랜덤 (위험)</button>
+        </div>
+      </div>
+      <button class="submit-btn" id="submit-btn">✦ 사주쌍둥이 찾기 ✦</button>
+    </div>
+  </div>
+
+  <div id="loading">
+    <div class="loading-circle"></div>
+    <p class="loading-text" id="loading-text">사주를 분석하는 중...</p>
+  </div>
+
+  <div id="result"></div>
+
+  <p class="footer-note">이 서비스는 완전히 오락 목적입니다<br>실제 사주와는 아무 관련이 없으며 당신의 운명은 여전히 미스터리입니다</p>
+</div>
+
+<script>
+(function() {
+  var selectedTheme = 'joseon';
+
+  document.getElementById('theme-grid').addEventListener('click', function(e) {
+    var btn = e.target.closest('.theme-btn');
+    if (!btn) return;
+    document.querySelectorAll('.theme-btn').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    selectedTheme = btn.getAttribute('data-theme');
+  });
+
+  document.getElementById('submit-btn').addEventListener('click', findMatch);
+
+  document.getElementById('result').addEventListener('click', function(e) {
+    if (e.target && e.target.id === 'reset-btn') resetForm();
+  });
+
+  function calcSaju(dateStr, timeStr) {
+    var d = new Date(dateStr + 'T12:00:00');
+    var year = d.getFullYear();
+    var month = d.getMonth() + 1;
+    var stems = ['갑','을','병','정','무','기','경','신','임','계'];
+    var branches = ['자','축','인','묘','진','사','오','미','신','유','술','해'];
+    var elements = ['목','목','화','화','토','토','금','금','수','수'];
+    var branchElem = ['수','토','목','목','토','화','화','토','금','금','토','수'];
+    var dayMs = Math.floor(d.getTime() / 86400000);
+    var yearStemIdx = ((year - 4) % 10 + 10) % 10;
+    var yearBranchIdx = ((year - 4) % 12 + 12) % 12;
+    var monthStemIdx = (month + (year % 5) * 2) % 10;
+    var monthBranchIdx = (month + 1) % 12;
+    var dayStemIdx = ((dayMs + 10) % 10 + 10) % 10;
+    var dayBranchIdx = ((dayMs + 4) % 12 + 12) % 12;
+    var hourStem = '?', hourBranch = '?', hourElem = '?';
+    if (timeStr) {
+      var h = parseInt(timeStr.split(':')[0], 10);
+      var hourIdx = Math.floor((h + 1) / 2) % 12;
+      hourBranch = branches[hourIdx];
+      hourStem = stems[hourIdx % 10];
+      hourElem = branchElem[hourIdx];
+    }
+    return {
+      year:  { stem: stems[yearStemIdx],  branch: branches[yearBranchIdx],  elem: elements[yearStemIdx]  },
+      month: { stem: stems[monthStemIdx], branch: branches[monthBranchIdx], elem: elements[monthStemIdx] },
+      day:   { stem: stems[dayStemIdx],   branch: branches[dayBranchIdx],   elem: elements[dayStemIdx]   },
+      hour:  { stem: hourStem, branch: hourBranch, elem: hourElem },
+      seed:  year * 10000 + month * 100 + d.getDate()
+    };
+  }
+
+  var DB = {
+    joseon: [
+      { name:"태종 이방원", emoji:"🗡️", era:"조선 3대 왕 (1367–1422)", match:"99.1%",
+        desc:"형제를 제거하고 왕위에 오른 냉정한 현실주의자. 당신 안에도 목적을 위해서라면 수단을 가리지 않는 그 에너지가 흐르고 있습니다. 회식 자리에서 누가 승진할지 이미 파악하고 있죠?",
+        tags:["#분위기장악","#냉정한판단력","#은근히무서움","#하지만일은잘함"],
+        traits:["방에 들어서는 순간 공기가 달라집니다 — 본인은 모르지만 주변이 알아챕니다","감정보다 논리를 앞세우지만, 사실 엄청나게 감정적입니다 (숨김)","한 번 결정하면 되돌리지 않습니다. 후회는 나중에 조용히 혼자","충성심이 강한 편이지만 배신에는 절대 관대하지 않습니다"],
+        warning:"⚠️ 이 사주를 가진 사람과 카카오톡 단체방에서 싸우지 마십시오. 조용히 나갔다가 새 방 만들어서 당신만 없습니다." },
+      { name:"장희빈", emoji:"💄", era:"조선 숙종의 후궁 (1659–1701)", match:"97.3%",
+        desc:"궁녀에서 왕비까지 올라간 드라마틱한 삶의 소유자. 원하는 것은 반드시 얻고야 마는 집념의 화신. 당신도 그룹 채팅방 정치의 달인 아닌가요?",
+        tags:["#카리스마폭발","#욕망솔직","#집념의인간","#매력위험수위"],
+        traits:["첫인상에서 뭔가 다른 사람이다는 느낌을 강하게 줍니다","질투를 하면 온 우주가 알게 됩니다 — 숨기는 척하면서 다 보임","목표가 생기면 잠을 안 자도 됩니다. 안 자는 게 아니라 못 자는 것이지만","애정표현이 과격한 편. 나 오늘 죽어도 여한이 없다를 자주 씁니다"],
+        warning:"⚠️ 이 사주의 소유자가 당신에게 관심을 보이면: 영광입니다. 그리고 조심하십시오." },
+      { name:"세종대왕", emoji:"📚", era:"조선 4대 왕 (1397–1450)", match:"94.7%",
+        desc:"한글을 만들고, 집현전을 세우고, 농사 기술을 혁신하고, 음악을 정비하고... 혹시 당신도 투두리스트가 항상 가득 차 있고 자기 전에 내가 오늘 한 일이 이게 전부야? 하는 사람인가요?",
+        tags:["#워커홀릭","#안경없인못살아","#지식욕MAX","#진짜일잘하는사람"],
+        traits:["배우는 걸 좋아하다 못해 배우지 않으면 불안합니다","주변 사람들이 힘들어 보이면 본인이 다 해줍니다 (그래서 자신이 힘듦)","밥 먹을 때도 책을 보거나 생각을 합니다. 같이 밥 먹는 사람 섭섭함","완벽주의 기질 있음. 대충이 안 됩니다. 물리적으로 불가능"],
+        warning:"⚠️ 의사가 이제 좀 쉬어야 합니다라고 했을 때 알겠습니다 하고 집에서 또 뭔가 만들고 있는 타입입니다." },
+      { name:"연산군", emoji:"🍷", era:"조선 10대 왕 (1476–1506)", match:"91.2%",
+        desc:"천재적 감수성과 폭발적인 감정, 그리고 남에게 상처받으면 절대 그냥 안 넘어가는 성격. 물론 왕이 될 가능성은 낮지만, 술자리에서 갑자기 진심 토로하는 것은 비슷합니다.",
+        tags:["#예술적감수성","#상처받은내면아이","#참다가폭발","#실은외로움"],
+        traits:["평소엔 조용하고 분위기를 맞추는데, 선 넘으면 기억력이 갑자기 탁월해집니다","혼자 있는 시간을 즐기지만, 외로움을 싫어합니다 (모순 같지만 사실)","창의적인 생각이 많습니다. 하지만 현실 적용이... 가끔 문제","무언가에 꽂히면 올인합니다. 취미 개수가 쌓입니다"],
+        warning:"⚠️ 어린 시절 트라우마 있으신 분께는 무료 상담을 권합니다 (이 사주가 그쪽 방향임)" },
+      { name:"흥선대원군", emoji:"🏯", era:"조선 고종의 아버지 (1820–1898)", match:"88.5%",
+        desc:"수십 년을 바보인 척 살다가 기회가 오자 전부 뒤집어버린 인물. 나 사실 이런 사람이었어의 충격을 줄 가능성이 높은 사주입니다.",
+        tags:["#물밑작업의달인","#겉으론순해보임","#속마음은다름","#기회주의긍정적의미"],
+        traits:["처음 만나면 만만해 보입니다. 두 번째 만나면 다시 보게 됩니다","참을성이 남다릅니다. 단, 한번 터지면 걷잡을 수 없음","장기적인 계획을 세우고 혼자 실행합니다. 중간에 아무도 모름","주변에 적이 없어 보이지만, 사실 다 파악하고 있습니다"],
+        warning:"⚠️ 이분 사주인 사람이 갑자기 나 좀 변했어라고 하면: 진짜입니다. 긴장하세요." },
+      { name:"황진이", emoji:"🌺", era:"조선 중기 기생 시인 (1506?–?)", match:"93.4%",
+        desc:"지성과 미모를 두루 갖췄고, 뭐든 하면 잘하는데 그걸 안 자랑하는 희귀한 타입. 당신 MBTI는 혹시 I로 시작하나요?",
+        tags:["#지적매력폭발","#자유로운영혼","#아무도날가두지못해","#시쓰는스타일"],
+        traits:["관심 없는 사람에게는 완벽히 무관심. 하지만 관심 있는 건 100%입니다","혼자서도 잘 삽니다. 근데 같이 있어도 잘 삽니다. 둘 다 됩니다","글 쓰는 재주가 있습니다. 카카오톡 메시지도 유독 잘 씁니다","규칙과 형식에 본능적으로 반항하는 기질"],
+        warning:"⚠️ 이 사주의 소유자는 자유롭게 살겠다고 해놓고 사실 엄청 섬세하게 사람 봅니다." }
+    ],
+    kdrama: [
+      { name:"의금부 도사 김벽력", emoji:"⚖️", era:"사극 속 카리스마 수사관", match:"96.7%",
+        desc:"늘 진실을 파헤치고, 불의를 못 참으며, 눈빛으로 다 말하는 그 인물. 당신도 회의 시간에 아무 말 안 해도 표정으로 다 전달하는 타입 아닌가요?",
+        tags:["#눈빛이말함","#정의감폭발","#사실소심함","#멋있는척"],
+        traits:["말보다 행동입니다. 근데 행동도 극적입니다","약한 사람 편을 듭니다. 이건 못 고칩니다","감기에 걸려도 괜찮다고 합니다. 하나도 안 괜찮습니다","혼자 해결하려다 더 힘들어지는 패턴이 반복됩니다"],
+        warning:"⚠️ 주인공 기운이 있어서 주변에 사건이 많이 생깁니다. 이건 진짜입니다." },
+      { name:"만능 조력자 돌쇠", emoji:"🎪", era:"사극 생존율 1위 캐릭터", match:"89.3%",
+        desc:"어떤 상황에서도 살아남는 능력자. 눈치 빠르고, 잔재주 많고, 위기에서 오히려 아이디어 넘치는 타입. 사극에서 진짜 제일 많이 살아남는 캐릭터입니다.",
+        tags:["#생존본능","#눈치9단","#실용주의","#의외로감동줌"],
+        traits:["상황 파악이 누구보다 빠릅니다. 근데 모른 척도 잘합니다","사람을 좋아합니다. 근데 선 넘으면 싫어합니다. 이 구분이 명확함","힘든 일도 유머로 넘기는 경향. 가끔 과해서 역효과","의외로 책임감이 강합니다. 맡은 건 반드시 합니다"],
+        warning:"⚠️ 나는 조연이야라고 생각하지만 사실 당신 없으면 극이 안 돌아갑니다." },
+      { name:"매력적인 사극 빌런", emoji:"🖤", era:"사극 빌런의 정석", match:"92.1%",
+        desc:"처음엔 이해했다가, 나중엔 이해 못 하게 되는 그 복잡한 악당. 사연이 있고, 논리가 있고, 그래서 더 무서운 타입. 당신은 논쟁에서 상대방이 말을 못 잇게 만드는 편인가요?",
+        tags:["#이해는하지만","#논리력무기","#냉정한외모","#사실상처많음"],
+        traits:["자기 방식에 대한 확신이 강합니다. 남의 말을 쉽게 안 바꿉니다","매력이 있어서 적도 저 인간은 인정해라고 합니다","어릴 때 상처가 현재 행동 패턴의 70%를 설명합니다","혼자 있을 때의 표정과 사람들 앞 표정이 다릅니다"],
+        warning:"⚠️ 당신이 본인을 나쁜 사람이라고 생각할수록 착한 사람일 가능성이 높습니다." }
+    ],
+    worldhero: [
+      { name:"나폴레옹 보나파르트", emoji:"🎖️", era:"프랑스 황제 (1769–1821)", match:"95.5%",
+        desc:"키는 작아도(사실 보통이었지만) 유럽을 흔든 남자. 당신도 내 능력이면 저 자리 가능한데라는 생각을 주기적으로 하고 있죠?",
+        tags:["#야망의결정체","#실행력최강","#자존감우주급","#통계를믿지않음"],
+        traits:["목표를 세우면 현실적이든 아니든 일단 달립니다","패배를 인정하는 척하면서 이미 다음 계획 중","주변 사람 능력을 정확히 파악하고 적재적소에 씁니다","자존감이 강해서 비판에 겉으론 무덤덤해 보이지만 속으론 기억합니다"],
+        warning:"⚠️ 과욕은 금물입니다. 러시아 원정 같은 무리수는 두지 마십시오." },
+      { name:"클레오파트라", emoji:"🐍", era:"이집트 여왕 (BC 69–BC 30)", match:"94.2%",
+        desc:"미모만이 아니라 7개 언어를 구사했고, 정치적 계산이 누구보다 빠른 천재 전략가. 당신도 협상 테이블에서 제일 마지막에 말하는 타입인가요?",
+        tags:["#전략가기질","#매력전략적사용","#다언어구사자","#마지막에웃음"],
+        traits:["아름다움과 지성을 동시에 무기로 씁니다. 하나만 쓰면 아깝습니다","필요한 사람에게 필요한 말을 딱 할 줄 압니다","혼자 있을 땐 무서울 정도로 냉정하게 계산합니다","적에게도 매력적으로 보이는 비범한 능력"],
+        warning:"⚠️ 시저와 안토니우스 양쪽 다 잡으려다 둘 다 잃는 패턴 주의하세요." },
+      { name:"레오나르도 다빈치", emoji:"🎨", era:"르네상스 천재 (1452–1519)", match:"90.8%",
+        desc:"미술, 과학, 해부학, 건축, 음악, 요리... 취미가 너무 많아서 한 가지를 끝까지 못 하는 타입. 당신도 책상에 미완성 프로젝트가 여러 개 있나요?",
+        tags:["#멀티포텐셜라이트","#완성보단탐구","#노트필기매니아","#시대를앞선생각"],
+        traits:["관심사가 너무 많습니다. 이게 장점이자 단점","메모를 엄청 합니다. 나중에 못 찾습니다","사람들이 이건 안 된다고 할 때 왜 안 되지?라고 생각합니다","완벽할 때까지 공개를 미룹니다. 그래서 미완성이 많습니다"],
+        warning:"⚠️ 모나리자 29년 들고다닌 것처럼 미루는 버릇, 한 번쯤 점검해보세요." },
+      { name:"칭기즈 칸", emoji:"🏹", era:"몽골 제국 창시자 (1162–1227)", match:"97.0%",
+        desc:"아무것도 없는 곳에서 출발해서 세계 최대 제국을 만든 사람. 당신도 환경 탓은 안 한다는 마인드인가요?",
+        tags:["#실용주의극한","#리더십천재","#목표세우면달성","#네트워킹달인"],
+        traits:["능력 있는 사람이라면 배경 안 봅니다. 출신 차별 없음","전략이 빠르게 바뀝니다. 고집보다 현실을 택합니다","일단 신뢰하지만, 배신하면 완전히 끝입니다","후계자 문제가 항상 골칫거리입니다 (부하직원 관리 어려움)"],
+        warning:"⚠️ 영토 확장 욕구가 강합니다. 직장에서는 부서 점령 본능으로 나타납니다." }
+    ],
+    myth: [
+      { name:"손오공", emoji:"🐒", era:"서유기의 주인공", match:"98.3%",
+        desc:"하늘도 무서운 줄 모르고, 규칙은 재미없으면 어겨도 되는 줄 알고, 싸움엔 지지 않는다는 자신감. 그러다 결국 부처님 손바닥 안이라는 걸 깨닫게 되는 타입입니다.",
+        tags:["#자유분방","#자신감하늘을찌름","#반항기질","#성장형인간"],
+        traits:["아무도 못 한다는 걸 해냅니다. 단, 폼 나게 해야 합니다","규칙을 싫어하는데 자기 원칙은 있습니다. 이 두 가지가 충돌할 때 흥미로워짐","충성심이 강합니다. 한 번 내 사람이면 끝까지 내 사람","성장 속도가 다른 사람보다 빠릅니다. 그래서 과거 자신이 창피해지기도"],
+        warning:"⚠️ 근두운 타고 도망치는 습관, 인생에서는 안 통합니다. 삼장법사를 따르세요." },
+      { name:"도깨비", emoji:"🪄", era:"한국 전통 신화 속 존재", match:"92.7%",
+        desc:"낮엔 무섭고 밤엔 같이 씨름하고 싶고, 무서운 듯 친근하고, 규칙이 있는 듯 없는 존재. 당신 주변 사람들도 저 사람 어떤 사람이야?라고 자주 묻나요?",
+        tags:["#미스테리한매력","#정체를모르겠음","#사실착함","#방망이는없음"],
+        traits:["첫인상과 나중 인상이 완전히 다릅니다","밤 12시 이후에 에너지가 올라오는 타입","금은보화보다 재미있는 경험을 선호합니다","화가 나면 폭발적이지만 금방 잊습니다. 원한을 오래 품지 않음"],
+        warning:"⚠️ 도깨비불 같은 인생 — 반짝이지만 방향이 예측 불가능합니다." },
+      { name:"제우스", emoji:"⚡", era:"그리스 신화 최고신", match:"88.9%",
+        desc:"다 가졌는데도 심심하면 사고치는 타입. 능력은 최상위인데 자기관리가 안 되는 아이러니. 당신도 인생의 큰 목표는 달성했는데 소소한 습관이 문제인 사람인가요?",
+        tags:["#능력치최상","#자기관리는별개","#스케일이큼","#주변이피곤함"],
+        traits:["무언가를 결정하면 영향이 큽니다. 그래서 더 신중해야 하는데 안 합니다","바람기는 아니어도 다양한 분야에 동시에 흥미를 느낍니다","화가 나면 번개를 던집니다 (은유적으로)","자식(부하, 후배)들이 결국 본인보다 잘될까봐 살짝 불안합니다"],
+        warning:"⚠️ 헤라(파트너)를 좀 더 챙기세요. 진심으로요." },
+      { name:"저팔계", emoji:"🐷", era:"서유기의 그 캐릭터", match:"85.1%",
+        desc:"천상계 장군이었다가 실수로 쫓겨난 뒤, 그냥 즐기면서 사는 것을 택한 현자. 인생을 너무 진지하게 살지 않는 지혜가 있습니다. 먹는 것도 중요합니다.",
+        tags:["#먹방1등","#현실주의","#게으름의미학","#사실제일재밌는캐릭터"],
+        traits:["위기 상황에서 첫 번째로 집에 가자를 외칩니다. 하지만 남습니다","욕심이 있지만 솔직합니다. 숨기지 않아서 오히려 매력","눈치가 빠르지 않아서 솔직해 보입니다. 실은 꽤 영리합니다","음식 취향이 확고합니다. 먹는 것에 진심"],
+        warning:"⚠️ 이번 한 번만이 매번 반복됩니다. 이것도 당신의 매력입니다." }
+    ],
+    internet: [
+      { name:"전설의 고향 귀신", emoji:"👻", era:"KBS 납량특집 영원한 레전드", match:"94.4%",
+        desc:"아무도 안 부를 때는 안 나오다가, 딱 결정적인 순간에 등장해서 분위기를 완전히 바꾸는 존재. 회의 중에 사실 저는 다른 의견인데요 하는 분인가요?",
+        tags:["#타이밍의달인","#분위기전환자","#억울함을품고살아감","#흰옷이잘어울림"],
+        traits:["평소엔 조용한데 할 말이 생기면 무섭게 합니다","억울한 일에 굉장히 민감합니다. 남의 억울함도","머리카락이 길거나, 길게 기르고 싶어합니다","한 번 맺힌 건 풀어야 직성이 풀립니다"],
+        warning:"⚠️ 이 사주 분들은 밤길을 혼자 다니지 마십시오. 사고를 당하는 게 아니라 사고를 만들 수 있습니다." },
+      { name:"인터넷 고인물", emoji:"💾", era:"DC인사이드 창설 이래 현재까지", match:"87.6%",
+        desc:"아무도 기억 못 하는 2003년 사건을 지금도 기억하고 있으며, 그 당시엔 말이지 발언이 대화의 30%를 차지합니다. 당신의 디지털 발자국은 어디까지인가요?",
+        tags:["#고인물","#초고속인터넷과함께성장","#밈박사","#시대를살아온자"],
+        traits:["유행이 돌고 돈다는 걸 몸소 체험했습니다","처음 보는 사람도 온라인에서 어느 커뮤니티 출신인지 파악합니다","오래된 짤을 아직도 씁니다. 하지만 이건 레트로입니다","새로운 플랫폼을 빨리 습득하지만 늘 예전 게 더 좋습니다"],
+        warning:"⚠️ 에너지드링크를 끊으세요. 이건 사주 분석이 아니라 건강 걱정입니다." },
+      { name:"새벽 3시 유튜브 알고리즘", emoji:"🌙", era:"무한 스크롤 시대의 산물", match:"96.0%",
+        desc:"낮과 밤이 바뀐 삶을 살고 있으며, 조금만 더를 반복하다 날이 밝습니다. 창의적인 아이디어는 전부 새벽에 나옵니다. 하지만 실행은 낮에 해야 합니다.",
+        tags:["#야행성동물","#창의력은새벽에","#알고리즘이나를알아","#수면빚적립중"],
+        traits:["낮 12시 이전의 기억이 흐릿합니다","조용한 환경보다 약간의 백색소음이 있어야 집중됩니다","아이디어 노트가 있지만 새벽에 적은 것은 아침에 해독이 안 됩니다","커피 없이는 오전이 존재하지 않습니다"],
+        warning:"⚠️ 수면 부채는 사주에 건강운 하락으로 나타납니다. 오늘 11시에 자십시오." },
+      { name:"배달 앱 리뷰 장인", emoji:"🍔", era:"스마트폰 보급 이후 시대", match:"91.3%",
+        desc:"먹는 것에 진심이고, 경험을 기록하는 것에 진심이고, 별점 0.5점 차이가 주는 의미를 아는 사람. 당신의 소비는 언제나 꼼꼼한 리서치 후에 이루어집니다.",
+        tags:["#먹방준비생","#별점철학자","#경험기록자","#사진먼저먹기나중에"],
+        traits:["메뉴 고르는 데 20분 이상 씁니다. 그리고 항상 같은 것 시킵니다","음식 사진이 갤러리의 60%를 차지합니다","좋은 경험은 반드시 추천하고, 나쁜 경험은 리뷰에 씁니다","가게 문 닫기 직전에 주문하는 버릇이 있습니다"],
+        warning:"⚠️ 야식은 영혼의 양식이지만 위장의 적입니다. 이건 사주팔자에 쓰여 있습니다." }
+    ],
+    random: [
+      { name:"미래에서 온 여행자", emoji:"🚀", era:"2247년 추정", match:"???%",
+        desc:"당신의 사주는 시공간을 초월합니다. 왜 여기 있는지 본인도 잘 모르지만, 뭔가 중요한 사명이 있는 것 같습니다. 아마도.",
+        tags:["#시간여행자기운","#과거가이미미래","#본인도모름","#뭔가있어보임"],
+        traits:["현재에 집중하기가 어렵습니다. 항상 과거 아니면 미래 생각 중","남들이 아직 생각 못 한 아이디어를 자주 냅니다","적응력이 뛰어납니다. 어디서든 살아남음","설명하기 어려운 직감이 자주 맞습니다"],
+        warning:"⚠️ 로또 번호가 보인다면: 그건 착각입니다. 사주에 로또운은 없습니다." },
+      { name:"아파트 관리사무소 직원", emoji:"📋", era:"대한민국 아파트 공화국", match:"88.8%",
+        desc:"알고 보면 이 아파트 단지에서 제일 영향력 있는 사람. 모든 정보가 이 분을 통해 흐릅니다. 당신도 어딜 가든 정보의 허브가 됩니까?",
+        tags:["#정보력MAX","#커뮤니티의중심","#민원처리전문가","#실세는나야나"],
+        traits:["누가 언제 뭘 했는지 기억합니다. 자연스럽게","중재 능력이 뛰어납니다. 싸움을 말리는 편","규정과 규칙을 중요시합니다. 하지만 융통성도 있음","불만을 들어주는 것에 지쳐 있지만 티를 잘 안 냅니다"],
+        warning:"⚠️ 층간소음 분쟁에 중립을 지키다 양쪽 모두의 적이 될 수 있습니다." },
+      { name:"고양이", emoji:"🐱", era:"모든 시대, 모든 문명", match:"100%",
+        desc:"인류 역사상 가장 성공적인 존재. 아무것도 안 해도 사랑받고, 선택적으로 애교를 부리고, 스케줄은 내가 정합니다. 당신도 이런 삶을 꿈꾸고 있죠?",
+        tags:["#독립심최고","#애교는전략적으로","#낮잠이일임","#집사가필요해"],
+        traits:["혼자만의 시간이 반드시 필요합니다. 이건 선택이 아닙니다","관심받고 싶지만 티를 내면 지는 것 같습니다","배부를 때 최고의 상태가 됩니다","높은 곳을 좋아합니다. 물리적으로, 혹은 사회적으로"],
+        warning:"⚠️ 이 사주는 고양이 집사가 되기 쉽습니다. 이미 됐을 수도 있습니다." }
+    ]
+  };
+
+  var loadingMsgs = {
+    joseon: ["사주를 조선왕조실록과 대조 중...","기운을 십이지신과 맞추는 중...","당신의 전생을 열람 중...","음양오행을 계산하는 중..."],
+    kdrama: ["사극 대본 DB를 검색 중...","당신의 캐릭터를 캐스팅 중...","운명의 엔딩을 분석 중...","시청률을 예측하는 중..."],
+    worldhero: ["세계사 아카이브를 뒤지는 중...","영웅들의 사주를 비교 중...","운명의 유사성을 계산 중...","역사를 되감는 중..."],
+    myth: ["신화 데이터베이스를 열람 중...","신들의 기운을 스캔 중...","전설을 불러오는 중...","이승과 저승 경계를 넘는 중..."],
+    internet: ["인터넷 밈 DB를 검색 중...","알고리즘을 역분석 중...","바이럴 인자를 측정 중...","숏폼 DNA를 분석 중..."],
+    random: ["시공간을 초월하는 중...","차원의 벽을 뚫는 중...","완전 랜덤으로 돌리는 중...","이거 맞나 싶은 중..."]
+  };
+
+  function findMatch() {
+    var birthdate = document.getElementById('birthdate').value;
+    if (!birthdate) { alert('생년월일을 입력해주세요!'); return; }
+    document.getElementById('form-section').style.display = 'none';
+    document.getElementById('loading').style.display = 'block';
+    var msgs = loadingMsgs[selectedTheme] || loadingMsgs.joseon;
+    var i = 0;
+    var el = document.getElementById('loading-text');
+    el.textContent = msgs[0];
+    var t = setInterval(function() { i = (i+1)%msgs.length; el.textContent = msgs[i]; }, 900);
+    setTimeout(function() { clearInterval(t); document.getElementById('loading').style.display = 'none'; showResult(birthdate); }, 3200);
+  }
+
+  function showResult(birthdate) {
+    var birthtime = document.getElementById('birthtime').value;
+    var gender = document.getElementById('gender').value;
+    var s = calcSaju(birthdate, birthtime);
+    var pool = DB[selectedTheme] || DB.joseon;
+    var c = pool[s.seed % pool.length];
+    var hourCell = birthtime
+      ? '<div class="pillar"><div class="pillar-label">시주</div><span class="pillar-char">'+s.hour.branch+'</span><div class="pillar-elem">'+s.hour.elem+'</div></div>'
+      : '<div class="pillar"><div class="pillar-label">시주</div><span class="pillar-char" style="font-size:14px;color:var(--faded)">미입력</span><div class="pillar-elem">—</div></div>';
+    var gLabel = gender==='male' ? ' · 남명' : gender==='female' ? ' · 여명' : '';
+    var html =
+      '<div class="result-header"><div class="result-stamp">사주 분석 완료</div><p class="result-title">당신의 사주쌍둥이를 찾았습니다</p></div>' +
+      '<div class="result-card">' +
+      '<div class="result-figure">' +
+      '<div class="match-badge">'+c.match+' 일치'+gLabel+'</div>' +
+      '<span class="char-emoji">'+c.emoji+'</span>' +
+      '<div class="char-name">'+c.name+'</div>' +
+      '<div class="char-era">'+c.era+'</div>' +
+      '</div>' +
+      '<div class="result-body">' +
+      '<div class="section-title">사주 팔자 — 四柱八字</div>' +
+      '<div class="saju-pillars">' +
+      '<div class="pillar"><div class="pillar-label">연주</div><span class="pillar-char">'+s.year.stem+s.year.branch+'</span><div class="pillar-elem">'+s.year.elem+'</div></div>' +
+      '<div class="pillar"><div class="pillar-label">월주</div><span class="pillar-char">'+s.month.stem+s.month.branch+'</span><div class="pillar-elem">'+s.month.elem+'</div></div>' +
+      '<div class="pillar"><div class="pillar-label">일주</div><span class="pillar-char">'+s.day.stem+s.day.branch+'</span><div class="pillar-elem">'+s.day.elem+'</div></div>' +
+      hourCell +
+      '</div>' +
+      '<div class="section-title">운명의 해석</div>' +
+      '<p class="description">'+c.desc+'</p>' +
+      '<div class="section-title">기운 태그</div>' +
+      '<div class="tags-wrap">'+c.tags.map(function(t){return '<span class="funny-tag">'+t+'</span>';}).join('')+'</div>' +
+      '<div class="section-title">사주에서 읽히는 특징</div>' +
+      '<ul class="trait-list">'+c.traits.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul>' +
+      '<div class="warning-box">'+c.warning+'</div>' +
+      '</div></div>' +
+      '<button class="reset-btn" id="reset-btn">↩ 다시 찾아보기</button>';
+    var rd = document.getElementById('result');
+    rd.innerHTML = html;
+    rd.style.display = 'block';
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  function resetForm() {
+    var rd = document.getElementById('result');
+    rd.style.display = 'none';
+    rd.innerHTML = '';
+    document.getElementById('form-section').style.display = 'block';
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+})();
+</script>
+</body>
+</html>
